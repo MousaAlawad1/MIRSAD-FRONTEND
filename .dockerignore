@@ -1,0 +1,7 @@
+**/node_modules
+**/__pycache__
+**/dist
+.venv
+.env
+data
+docs/qa

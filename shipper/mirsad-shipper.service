@@ -1,0 +1,17 @@
+[Unit]
+Description=MIRSAD Wazuh alert shipper
+After=network-online.target
+[Service]
+EnvironmentFile=/etc/mirsad-shipper.env
+ExecStart=/usr/bin/python3 /opt/mirsad/mirsad_shipper.py follow
+User=mirsad-shipper
+SupplementaryGroups=wazuh
+StateDirectory=mirsad-shipper
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=multi-user.target

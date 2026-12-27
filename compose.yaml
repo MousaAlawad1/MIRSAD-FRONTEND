@@ -1,0 +1,37 @@
+services:
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      MIRSAD_MODE: ${MIRSAD_MODE:-demo}
+      MIRSAD_TOKEN: ${MIRSAD_TOKEN:-}
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_LANGUAGE: ${AI_LANGUAGE:-English}
+      AI_HOURLY_LIMIT: ${AI_HOURLY_LIMIT:-60}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_MODEL: ${CLAUDE_MODEL:-claude-haiku-4-5-20251001}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
+      GEOIP_DB: ${GEOIP_DB:-}
+    volumes: ["observatory:/data", "./assets.yaml:/app/assets.yaml:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  frontend:
+    build: ./frontend
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+  nginx:
+    image: nginx:alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      backend: {condition: service_healthy}
+      frontend: {condition: service_healthy}
+volumes:
+  observatory:

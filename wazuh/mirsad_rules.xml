@@ -1,0 +1,45 @@
+<!-- Load on a Wazuh 4.14 manager. Validate against local decoders/logs first. -->
+<group name="mirsad,">
+  <rule id="100100" level="8">
+    <if_group>web</if_group>
+    <url type="pcre2">(?i)(?:^|/)(?:\.env|\.git/config|server-status)(?:[/?\s]|$)</url>
+    <description>Request for a sensitive application path.</description>
+    <group>web,</group>
+  </rule>
+  <rule id="100110" level="13" frequency="1" timeframe="300">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>5712</if_matched_sid>
+    <same_source_ip/>
+    <description>SSH authentication succeeded after a recent failure cluster from the same source.</description>
+    <group>authentication,sshd,</group>
+  </rule>
+  <rule id="100119" level="3">
+    <match>[UFW BLOCK]</match>
+    <description>Firewall denied an inbound connection.</description>
+    <group>ufw,</group>
+  </rule>
+  <rule id="100120" level="10" frequency="8" timeframe="60">
+    <if_matched_sid>100119</if_matched_sid>
+    <same_source_ip/>
+    <different_dstport/>
+    <description>Repeated firewall denials across destination ports.</description>
+    <group>ufw,firewall,</group>
+  </rule>
+  <rule id="100130" level="3">
+    <decoded_as>mirsad-app</decoded_as>
+    <description>Application authentication record.</description>
+    <group>authentication,</group>
+  </rule>
+  <rule id="100131" level="5">
+    <if_sid>100130</if_sid>
+    <field name="result">^failure$</field>
+    <description>Application authentication failed.</description>
+    <group>authentication_failed,</group>
+  </rule>
+  <rule id="100132" level="10" frequency="6" timeframe="90">
+    <if_matched_sid>100131</if_matched_sid>
+    <same_source_ip/>
+    <description>Repeated application authentication failures from one source.</description>
+    <group>authentication,</group>
+  </rule>
+</group>

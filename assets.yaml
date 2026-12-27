@@ -1,0 +1,3 @@
+# Optional analyst-curated context. Only enumerated role, criticality and
+# environment values are sent to providers; lookup hostnames stay local.
+assets: {}

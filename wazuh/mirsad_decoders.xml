@@ -1,0 +1,5 @@
+<decoder name="mirsad-app">
+  <program_name>^mirsad-app$</program_name>
+  <regex type="pcre2">^auth result=(success|failure) user=(\S+) src=(\S+)$</regex>
+  <order>result,srcuser,srcip</order>
+</decoder>
